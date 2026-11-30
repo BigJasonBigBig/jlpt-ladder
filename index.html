@@ -514,10 +514,21 @@ function extra(){
  if(XT==='jlpt')b=`${tbl(['級別','程度','合格總分（滿分 180）'],[['N5','能理解基本日語（假名、基礎漢字、簡單句子）','80'],['N4','能理解基本日語（日常簡單會話與文章）','90'],['N3','能某種程度理解日常場合的日語','95'],['N2','能理解日常及較廣泛場合的日語','90'],['N1','能理解廣泛場合的日語','100']])}
   <div class="note"><ul><li>N1–N3：言語知識、讀解、聽解三個分項，各需達 19 分基準</li><li>N4–N5：「言語知識・讀解」需 38 分、「聽解」需 19 分</li><li>台灣一般每年 7 月與 12 月各舉辦一次</li></ul>日期、報名方式與計分規則請以 <a href="https://www.jlpt.jp/tw/">JLPT 官方網站</a> 與台灣主辦單位公告為準。</div>`;
  if(XT==='data'){const n=Object.keys(S.srs).length;b=`<p class="mute">已學過 ${n} 個單字・${Object.keys(S.gd).length} 個文法・錯題 ${Object.keys(S.wrong).length} 題。進度只存在這個瀏覽器，換手機前請先匯出。</p>
+  <h2>離線使用</h2><div class="vbox"><div id="offst" class="mute" style="margin:0">檢查中…</div><button class="btn ai" data-offl="1">重新下載離線資料</button></div>
   <h2>匯出備份</h2><textarea id="exp" rows="4" readonly>${esc(JSON.stringify(S))}</textarea><div class="acts" style="margin-top:8px"><button class="btn ai" data-copy="1">複製備份碼</button></div>
   <h2>匯入備份</h2><textarea id="imp" rows="4" placeholder="把備份碼貼在這裡"></textarea><div class="acts" style="margin-top:8px"><button class="btn pri" data-imp="1">匯入</button><button class="btn" data-reset="0" id="rst">重設全部進度</button></div>`}
- app.innerHTML=`<h1>補充資料</h1><div class="seg">${XS.map(([k,t])=>`<button data-xt="${k}" class="${XT===k?'on':''}">${t}</button>`).join('')}</div>${b}`;
+ setTimeout(offlineStatus,0);app.innerHTML=`<h1>補充資料</h1><div class="seg">${XS.map(([k,t])=>`<button data-xt="${k}" class="${XT===k?'on':''}">${t}</button>`).join('')}</div>${b}`;
 }
+
+/* ---------- 離線 ---------- */
+async function offlineStatus(){const el=document.getElementById('offst');if(!el)return;
+ try{if(!('serviceWorker' in navigator)||!window.caches){el.textContent='這個瀏覽器不支援離線功能。';return}
+  const reg=await navigator.serviceWorker.getRegistration();if(!reg){el.textContent='離線功能只在 GitHub Pages 網址（bigjasonbigbig.github.io）上啟用。';return}
+  const ks=(await caches.keys()).filter(k=>/^nihongo-v/.test(k));let n=0;for(const k of ks)n+=(await (await caches.open(k)).keys()).length;
+  el.innerHTML=n>=17?`<b style="color:var(--ok)">✓ 已可離線使用</b>：已下載 ${n} 個檔案（全部單字、文法、五十音筆順）。`:`離線資料下載中（${n}/17），請保持連線一下再回來看。`}catch(e){el.textContent='無法讀取離線狀態。'}}
+async function offlineRefresh(){if(!navigator.onLine){toast('目前沒有網路，連線後再試');return}try{const reg=await navigator.serviceWorker.getRegistration();if(reg){await reg.update()}const c=await caches.open('nihongo-manual');const urls=['./','index.html','data/kana.json',...LV.flatMap(l=>['data/v'+l+'.json','data/g'+l+'.json'])];await Promise.all(urls.map(u=>fetch(u,{cache:'reload'})));await caches.delete('nihongo-manual');toast('離線資料已更新');setTimeout(offlineStatus,800)}catch(e){toast('更新失敗，請稍後再試')}}
+addEventListener('offline',()=>toast('目前離線，使用已下載的資料'));
+addEventListener('online',()=>toast('已恢復連線'));
 
 /* ---------- 路由與事件 ---------- */
 const V={home,words,cards,grammar,quiz,extra,trace};
@@ -540,6 +551,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-tr],[data-
  if(d.opt!==undefined){answer(+d.opt);return}
  if(d.next){Q.i++;Q.picked=null;quiz();window.scrollTo(0,0);return}
  if(d.xt){XT=d.xt;extra();return}
+ if(d.offl){offlineRefresh();return}
  if(d.vg){S.vg=d.vg;S.vn='';save();render();say(d.vg==='m'?'男性の声です。':'女性の声です。');return}
  if(d.ks){KS=d.ks;extra();return}
  if(d.copy){const ta=document.getElementById('exp');try{navigator.clipboard.writeText(ta.value).then(()=>toast('已複製備份碼'),()=>{ta.select();toast('請長按選取後複製')})}catch(err){ta.select();toast('請長按選取後複製')}return}
@@ -552,7 +564,7 @@ document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,sele
 try{loadVoices();speechSynthesis.onvoiceschanged=()=>{loadVoices();if(cur==='extra'&&XT==='voice')extra()}}catch(e){}
 addEventListener('hashchange',go);
 let rzT;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(cur==='trace')setupCanvas()},150)});
-try{if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&(/github\.io$/.test(location.hostname)||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 lvBar();
 load().then(go).catch(()=>{app.innerHTML='<div class="empty"><b>資料載入失敗</b><p>請檢查網路後重新整理頁面。</p></div>'});
 }
