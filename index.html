@@ -192,6 +192,7 @@ td.j{font-family:var(--jp);font-weight:600;white-space:nowrap}
 .trres{text-align:center;min-height:28px;margin:4px 0 10px}.trres .stars{font-size:30px;color:#e7a400;letter-spacing:4px}
 .trpick button.cur{border-color:var(--lv);background:var(--lv-s)}
 .trpick button span{color:#e7a400}
+.acts4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:6px}.tnav{min-height:44px;width:44px;padding:0;font-size:26px;line-height:1}.trhead{margin-top:2px}
 .acts3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px}
 
 .score2{display:flex;align-items:baseline;justify-content:center;gap:6px}.score2 b{font:800 54px/1 var(--sans)}.score2 span{font-size:18px;color:var(--mute)}
@@ -444,20 +445,23 @@ async function trace(){
  if(!KV){app.innerHTML='<div class="empty">正在載入筆順資料…</div>';try{KV=await fetch('data/kana.json').then(r=>r.json())}catch(e){app.innerHTML='<div class="empty"><b>筆順資料載入失敗</b><p>請連上網路後重新整理。</p></div>';return}if(cur!=='trace')return}
  const L=traceList();if(TI>=L.length)TI=0;const [ch,ro]=L[TI];const kv=KV[ch]||[[],[],''];TP=kv[0];TG=kv[2]||'';const nums=kv[1],n=TP.length;
  const hid=TM==='blind'&&!TRES,tr=S.tr||{};
- app.innerHTML=`<h1>五十音描紅</h1><p class="mute">在格子裡用手指照著寫，寫完按「檢查」。不會寫可以先看「示範筆順」。</p>
- <div class="seg"><button data-ts="h" class="${TS==='h'?'on':''}">平假名</button><button data-ts="k" class="${TS==='k'?'on':''}">片假名</button></div>
- <div class="seg"><button data-tm="trace" class="${TM==='trace'?'on':''}">描紅</button><button data-tm="half" class="${TM==='half'?'on':''}">半描</button><button data-tm="blind" class="${TM==='blind'?'on':''}">默寫</button></div>
- <div class="trhead"><span class="trch">${hid?'？':esc(ch)}</span><span class="trro">${esc(ro)}・${n} 筆</span>${spk(ch)}<span class="mute" style="margin:0">${TI+1} / ${L.length}</span></div>
+ app.innerHTML=`<div class="trhead" id="trtop"><button class="btn tnav" data-tr="prev" aria-label="上一個">‹</button><span class="trch">${hid?'？':esc(ch)}</span><span class="trro">${esc(ro)}・${n} 筆</span>${spk(ch)}<span class="mute" style="margin:0">${TI+1} / ${L.length}</span><button class="btn tnav" data-tr="next" aria-label="下一個">›</button></div>
  <div class="trbox" id="trbox"><svg viewBox="0 0 109 109" aria-hidden="true"><path class="grid" d="M54.5 0V109M0 54.5H109"/><path class="grid2" d="M0 0L109 109M109 0L0 109"/>
  <defs><mask id="m1" maskUnits="userSpaceOnUse" x="0" y="0" width="109" height="109"><path d="${esc(TP[0]||'')}" class="mk"/></mask><mask id="ma" maskUnits="userSpaceOnUse" x="0" y="0" width="109" height="109"><g id="manim"></g></mask></defs>
  <g id="guide">${TM==='trace'?`<path d="${esc(TG)}" class="gf"/>`:TM==='half'?`<path d="${esc(TG)}" class="gf" mask="url(#m1)"/>`:TRES?`<path d="${esc(TG)}" class="gf rev"/>`:''}</g>
  <g class="gnum" id="gnum">${TM==='trace'?nums.map((p,i)=>`<text x="${p[0]}" y="${p[1]}">${i+1}</text>`).join(''):''}</g><path id="anim" d="${esc(TG)}" class="ga" mask="url(#ma)"/><g id="fb"></g></svg><canvas id="trc" aria-label="書寫區"></canvas></div>
+ <div class="acts4"><button class="btn" data-tr="demo">示範</button><button class="btn" data-tr="undo">復原</button><button class="btn" data-tr="clear">清除</button><button class="btn pri" data-tr="check">檢查</button></div>
  <div class="trres" id="trres">${TRES||''}</div>
- <div class="acts3"><button class="btn" data-tr="demo">示範筆順</button><button class="btn" data-tr="clear">清除</button><button class="btn pri" data-tr="check">檢查</button></div>
  <div class="acts"><button class="btn" data-tr="prev">上一個</button><button class="btn ai" data-tr="next">下一個</button></div>
+ <h2>設定</h2>
+ <div class="seg"><button data-ts="h" class="${TS==='h'?'on':''}">平假名</button><button data-ts="k" class="${TS==='k'?'on':''}">片假名</button></div>
+ <div class="seg"><button data-tm="trace" class="${TM==='trace'?'on':''}">描紅</button><button data-tm="half" class="${TM==='half'?'on':''}">半描</button><button data-tm="blind" class="${TM==='blind'?'on':''}">默寫</button></div>
+ <p class="mute">描紅：照淡灰色底字寫・半描：只顯示第一筆・默寫：只聽發音，寫完再對答案</p>
  <h2>選字</h2><div class="kana trpick">${L.map(([c,r],i)=>`<button data-ti="${i}" class="${i===TI?'cur':''}"><b>${esc(c)}</b><span>${(S.trs||{})[c]!=null?`<em class="psc ${S.trs[c]>=80?'ok':S.trs[c]>=60?'mid':'bad'}">${S.trs[c]}</em>`:tr[c]?'★'.repeat(tr[c]):`<i style="color:var(--mute);font-style:normal">${esc(r)}</i>`}</span></button>`).join('')}</div>
  <p class="foot">筆順資料：KanjiVG（Ulrich Apel，CC BY-SA 3.0）・字形：Klee One（Fontworks，SIL OFL）</p>`;
+
  setupCanvas();drawFB();
+ setTimeout(()=>{const t=document.getElementById('trtop'),hd=document.querySelector('.top');if(t)window.scrollTo({top:Math.max(0,t.getBoundingClientRect().top+window.scrollY-(hd?hd.offsetHeight:0)-6),behavior:'auto'})},0);
 }
 let redrawT=()=>{};
 function setupCanvas(){const cv=document.getElementById('trc'),box=document.getElementById('trbox');if(!cv)return;const sz=box.clientWidth,dpr=window.devicePixelRatio||1;cv.width=sz*dpr;cv.height=sz*dpr;const x=cv.getContext('2d');x.scale(dpr,dpr);const k=sz/109;
@@ -592,8 +596,8 @@ document.addEventListener('input',e=>{const t=e.target;if(t.id==='rate'){S.rate=
 document.addEventListener('click',e=>{const t=e.target.closest('[data-tr],[data-ti],[data-ts],[data-tm],[data-vg],[data-say],[data-setlv],[data-mode],[data-dir],[data-g],[data-startq],[data-qmenu],[data-opt],[data-next],[data-xt],[data-ks],[data-copy],[data-imp],[data-reset]');if(!t)return;const d=t.dataset;
  if(d.say!==undefined){e.stopPropagation();say(d.say);return}
  if(d.setlv){setLv(d.setlv);return}
- if(d.tr){const L=traceList();if(d.tr==='clear'){TSTR=[];if(TM==='blind'&&TRES){TRES=null;TFB=null;trace()}else redrawT()}else if(d.tr==='demo')traceDemo();else if(d.tr==='check')traceCheck();else{TI=(TI+(d.tr==='next'?1:L.length-1))%L.length;TSTR=[];TRES=null;TFB=null;trace();if(TM!=='blind')say(L[TI][0]);else say(L[TI][0])}return}
- if(d.ti!==undefined){TI=+d.ti;TSTR=[];TRES=null;TFB=null;trace();say(traceList()[TI][0]);window.scrollTo(0,0);return}
+ if(d.tr){const L=traceList();if(d.tr==='undo'){TSTR.pop();if(TM==='blind'&&TRES){TRES=null;TFB=null;trace()}else{if(TRES){TRES=null;TFB=null;document.getElementById('trres').innerHTML='';drawFB()}redrawT()}}else if(d.tr==='clear'){TSTR=[];if(TM==='blind'&&TRES){TRES=null;TFB=null;trace()}else redrawT()}else if(d.tr==='demo')traceDemo();else if(d.tr==='check')traceCheck();else{TI=(TI+(d.tr==='next'?1:L.length-1))%L.length;TSTR=[];TRES=null;TFB=null;trace();if(TM!=='blind')say(L[TI][0]);else say(L[TI][0])}return}
+ if(d.ti!==undefined){TI=+d.ti;TSTR=[];TRES=null;TFB=null;trace();say(traceList()[TI][0]);return}
  if(d.ts){TS=d.ts;TSTR=[];TRES=null;TFB=null;trace();return}
  if(d.tm){TM=d.tm;TSTR=[];TRES=null;TFB=null;trace();return}
  if(d.mode){buildDeck(d.mode);cards();return}
