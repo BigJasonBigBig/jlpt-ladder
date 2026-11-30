@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>日文天國 N5→N1</title>
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png?v=2">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -192,6 +193,15 @@ td.j{font-family:var(--jp);font-weight:600;white-space:nowrap}
 .trpick button.cur{border-color:var(--lv);background:var(--lv-s)}
 .trpick button span{color:#e7a400}
 .acts3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px}
+
+.score2{display:flex;align-items:baseline;justify-content:center;gap:6px}.score2 b{font:800 54px/1 var(--sans)}.score2 span{font-size:18px;color:var(--mute)}
+.gS{color:#d4a000}.gA{color:var(--ok)}.gB{color:var(--lv)}.gC{color:#d97100}.gD{color:var(--shu)}
+.sbars{display:grid;gap:6px;max-width:380px;margin:10px auto 6px;text-align:start}
+.sbar{display:grid;grid-template-columns:5.5em minmax(0,1fr) 2.5em;gap:8px;align-items:center;font-size:14px}.sbar i{height:8px;border-radius:9px;background:var(--line);overflow:hidden;display:block}.sbar i b{display:block;height:100%;background:var(--lv);border-radius:9px}.sbar em{font-style:normal;text-align:end;color:var(--mute)}
+.perst{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:6px}.perst span{font-size:13px;padding:2px 8px;border-radius:8px;background:var(--card);border:1px solid var(--line)}
+.perst .ok{color:var(--ok);border-color:var(--ok)}.perst .mid{color:#d97100;border-color:#d97100}.perst .bad{color:var(--shu);border-color:var(--shu)}
+.fbp{fill:none;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:3 2.5;opacity:.95}.fbp.ok{stroke:#2d9a5f}.fbp.mid{stroke:#e08a00}.fbp.bad{stroke:#e0402a}
+.psc{font-style:normal;font-weight:700;font-size:12px}.psc.ok{color:var(--ok)}.psc.mid{color:#d97100}.psc.bad{color:var(--shu)}
 @media(max-width:600px){
  .wl li{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"s w d" "s m d" "x x x"}
  .wl li .exs{grid-area:x;margin-top:4px}
@@ -441,19 +451,19 @@ async function trace(){
  <div class="trbox" id="trbox"><svg viewBox="0 0 109 109" aria-hidden="true"><path class="grid" d="M54.5 0V109M0 54.5H109"/><path class="grid2" d="M0 0L109 109M109 0L0 109"/>
  <defs><mask id="m1" maskUnits="userSpaceOnUse" x="0" y="0" width="109" height="109"><path d="${esc(TP[0]||'')}" class="mk"/></mask><mask id="ma" maskUnits="userSpaceOnUse" x="0" y="0" width="109" height="109"><g id="manim"></g></mask></defs>
  <g id="guide">${TM==='trace'?`<path d="${esc(TG)}" class="gf"/>`:TM==='half'?`<path d="${esc(TG)}" class="gf" mask="url(#m1)"/>`:TRES?`<path d="${esc(TG)}" class="gf rev"/>`:''}</g>
- <g class="gnum" id="gnum">${TM==='trace'?nums.map((p,i)=>`<text x="${p[0]}" y="${p[1]}">${i+1}</text>`).join(''):''}</g><path id="anim" d="${esc(TG)}" class="ga" mask="url(#ma)"/></svg><canvas id="trc" aria-label="書寫區"></canvas></div>
+ <g class="gnum" id="gnum">${TM==='trace'?nums.map((p,i)=>`<text x="${p[0]}" y="${p[1]}">${i+1}</text>`).join(''):''}</g><path id="anim" d="${esc(TG)}" class="ga" mask="url(#ma)"/><g id="fb"></g></svg><canvas id="trc" aria-label="書寫區"></canvas></div>
  <div class="trres" id="trres">${TRES||''}</div>
  <div class="acts3"><button class="btn" data-tr="demo">示範筆順</button><button class="btn" data-tr="clear">清除</button><button class="btn pri" data-tr="check">檢查</button></div>
  <div class="acts"><button class="btn" data-tr="prev">上一個</button><button class="btn ai" data-tr="next">下一個</button></div>
- <h2>選字</h2><div class="kana trpick">${L.map(([c,r],i)=>`<button data-ti="${i}" class="${i===TI?'cur':''}"><b>${esc(c)}</b><span>${tr[c]?'★'.repeat(tr[c]):`<i style="color:var(--mute);font-style:normal">${esc(r)}</i>`}</span></button>`).join('')}</div>
+ <h2>選字</h2><div class="kana trpick">${L.map(([c,r],i)=>`<button data-ti="${i}" class="${i===TI?'cur':''}"><b>${esc(c)}</b><span>${(S.trs||{})[c]!=null?`<em class="psc ${S.trs[c]>=80?'ok':S.trs[c]>=60?'mid':'bad'}">${S.trs[c]}</em>`:tr[c]?'★'.repeat(tr[c]):`<i style="color:var(--mute);font-style:normal">${esc(r)}</i>`}</span></button>`).join('')}</div>
  <p class="foot">筆順資料：KanjiVG（Ulrich Apel，CC BY-SA 3.0）・字形：Klee One（Fontworks，SIL OFL）</p>`;
- setupCanvas();
+ setupCanvas();drawFB();
 }
 let redrawT=()=>{};
 function setupCanvas(){const cv=document.getElementById('trc'),box=document.getElementById('trbox');if(!cv)return;const sz=box.clientWidth,dpr=window.devicePixelRatio||1;cv.width=sz*dpr;cv.height=sz*dpr;const x=cv.getContext('2d');x.scale(dpr,dpr);const k=sz/109;
  redrawT=()=>{x.clearRect(0,0,sz,sz);x.lineCap='round';x.lineJoin='round';x.strokeStyle=getComputedStyle(cv).color;x.lineWidth=5*k;for(const s of TSTR){x.beginPath();s.forEach((p,i)=>i?x.lineTo(p[0]*k,p[1]*k):x.moveTo(p[0]*k,p[1]*k));if(s.length===1)x.lineTo(s[0][0]*k+.1,s[0][1]*k);x.stroke()}};
  let cs=null;const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*109,(e.clientY-r.top)/r.height*109]};
- cv.onpointerdown=e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}cs=[pt(e)];TSTR.push(cs);if(TRES&&TM!=='blind'){TRES=null;document.getElementById('trres').innerHTML=''}redrawT()};
+ cv.onpointerdown=e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}cs=[pt(e)];TSTR.push(cs);if(TRES&&TM!=='blind'){TRES=null;TFB=null;document.getElementById('trres').innerHTML='';drawFB()}redrawT()};
  cv.onpointermove=e=>{if(!cs)return;const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const ev of evs)cs.push(pt(ev));redrawT()};
  cv.onpointerup=cv.onpointercancel=()=>{cs=null};
  redrawT()}
@@ -462,19 +472,62 @@ function traceDemo(){const g=document.getElementById('anim'),nm=document.getElem
  const mg=document.getElementById('manim');g.style.display='inline';mg.innerHTML=TP.map(d=>`<path d="${esc(d)}" class="mk"/>`).join('');let t=0;
  [...mg.children].forEach(p=>{const len=p.getTotalLength()+2;p.style.strokeDasharray=len;p.style.strokeDashoffset=len;setTimeout(()=>{p.style.transition='stroke-dashoffset .7s ease-in-out';p.style.strokeDashoffset=0},t+30);t+=850});
  setTimeout(()=>{if(g.isConnected){g.style.display='none';mg.innerHTML='';if(TM!=='trace')nm.innerHTML=''}},t+1200)}
+/* 評分：與範本比對，0–100 分 */
+let TFB=null;
+function hsvg(){let s=document.getElementById('hsvg');if(!s){s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.id='hsvg';s.setAttribute('width','0');s.setAttribute('height','0');s.style.cssText='position:absolute;left:-9999px';document.body.appendChild(s)}return s}
+function samplePath(d,n){const s=hsvg(),p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',d);s.appendChild(p);const L=p.getTotalLength(),o=[];for(let i=0;i<n;i++){const q=p.getPointAtLength(L*i/(n-1));o.push([q.x,q.y])}p.remove();return o}
+function resample(pts,n){if(pts.length<2)return Array(n).fill(pts[0]);const c=[0];for(let i=1;i<pts.length;i++)c.push(c[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));const L=c[c.length-1]||1,o=[];let j=0;for(let i=0;i<n;i++){const t=L*i/(n-1);while(j<c.length-2&&c[j+1]<t)j++;const seg=(c[j+1]-c[j])||1,r=Math.min(1,Math.max(0,(t-c[j])/seg));o.push([pts[j][0]+(pts[j+1][0]-pts[j][0])*r,pts[j][1]+(pts[j+1][1]-pts[j][1])*r])}return o}
+const md=(a,b)=>a.reduce((s,p,i)=>s+Math.hypot(p[0]-b[i][0],p[1]-b[i][1]),0)/a.length;
+const clamp01=v=>Math.max(0,Math.min(1,v));
+function bbox(strokes){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const s of strokes)for(const [x,y] of s){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}return[x0,y0,x1,y1]}
 function traceCheck(){if(!TSTR.length){toast('先在格子裡寫寫看');return}
- const N=120,k=N/109,mk=()=>{const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');x.setTransform(k,0,0,k,0,0);x.lineCap='round';x.lineJoin='round';x.strokeStyle='#000';return x};
- const gD=(x,w)=>{if(TG){const gp=new Path2D(TG);x.fill(gp);if(w){x.lineWidth=w;x.stroke(gp)}}else{x.lineWidth=w||3;for(const d of TP)x.stroke(new Path2D(d))}return x.getImageData(0,0,N,N).data};
- const uD=(x,w)=>{x.lineWidth=w;for(const s of TSTR){x.beginPath();s.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));if(s.length===1)x.lineTo(s[0][0]+.5,s[0][1]);x.stroke()}return x.getImageData(0,0,N,N).data};
- const gThin=gD(mk(),0),uThick=uD(mk(),12),uThin=uD(mk(),4),gThick=gD(mk(),12);
- let g=0,gc=0,u=0,uo=0;for(let i=3;i<gThin.length;i+=4){if(gThin[i]>40){g++;if(uThick[i]>40)gc++}if(uThin[i]>40){u++;if(gThick[i]<=40)uo++}}
- const cov=g?gc/g:0,out=u?uo/u:1,n=TP.length,m=TSTR.length;
- let ok=0;for(let i=0;i<Math.min(n,m);i++){const mm=TP[i].match(/M\s*(-?[\d.]+)[ ,]+(-?[\d.]+)/);if(!mm)continue;const dx=TSTR[i][0][0]-+mm[1],dy=TSTR[i][0][1]-+mm[2];if(Math.hypot(dx,dy)<24)ok++}
- let st=0;if(cov>=.8&&out<=.2&&m===n&&ok===n)st=3;else if(cov>=.65&&out<=.35)st=2;else if(cov>=.45&&out<=.5)st=1;
- const ch=traceList()[TI][0];S.tr=S.tr||{};if(st>(S.tr[ch]||0))S.tr[ch]=st;bump();save();
- const tips=[];if(m!==n)tips.push(`筆畫數：寫了 ${m} 筆，標準是 ${n} 筆`);else if(ok<n)tips.push(`筆順有 ${n-ok} 筆不對，看一下示範`);if(cov<.8)tips.push('有些地方還沒寫到');if(out>.2)tips.push('寫出字形外的部分比較多');
- TRES=`<div class="stars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div><div>${st===3?'寫得很漂亮！':st===2?'不錯，再寫工整一點':st===1?'有樣子了，再練幾次':'再試一次'}</div>${tips.length?`<div class="mute" style="margin:2px 0">${tips.join('・')}</div>`:''}`;
- if(TM==='blind'){trace();say(ch)}else{document.getElementById('trres').innerHTML=TRES}}
+ const NP=32,n=TP.length,m=TSTR.length;
+ const T=TP.map(d=>samplePath(d,NP)),U=TSTR.map(s=>resample(s,NP));
+ /* 1. 筆畫比對（依筆順一筆對一筆）：形狀、位置、方向 */
+ const per=[],tips=[];let sum=0;
+ for(let i=0;i<n;i++){
+  if(i>=m){per.push({s:0,why:'沒寫'});continue}
+  const d=md(U[i],T[i]),dr=md(U[i].slice().reverse(),T[i]);
+  let s=clamp01(1-(d-2)/8);let why='';
+  if(dr+2<d&&dr<8){s*=.35;why='方向寫反了'}
+  else{let bj=-1,bd=d;for(let j=0;j<n;j++){if(j===i)continue;const dj=md(U[i],T[j]);if(dj<bd-2){bd=dj;bj=j}}if(bj>=0&&bd<8){s=Math.min(s,.3);why=`筆順錯：這筆應該是第 ${bj+1} 筆`}
+   else if(s<.6)why=d>9?'形狀或位置差很多':'偏離範本';}
+  per.push({s,why});sum+=s}
+ const strokeScore=sum/Math.max(n,m);
+ /* 2. 字形重疊（與手寫字形比對） */
+ const N=140,k=N/109,mk=()=>{const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d',{willReadFrequently:true});x.setTransform(k,0,0,k,0,0);x.lineCap='round';x.lineJoin='round';x.strokeStyle='#000';x.fillStyle='#000';return x};
+ const gD=(w)=>{const x=mk();if(TG){const gp=new Path2D(TG);x.fill(gp);if(w){x.lineWidth=w;x.stroke(gp)}}else{x.lineWidth=7+(w||0);for(const d of TP)x.stroke(new Path2D(d))}return x.getImageData(0,0,N,N).data};
+ const uD=(w)=>{const x=mk();x.lineWidth=w;for(const s of TSTR){x.beginPath();s.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));if(s.length===1)x.lineTo(s[0][0]+.5,s[0][1]);x.stroke()}return x.getImageData(0,0,N,N).data};
+ const G=gD(0),Gt=gD(3),Uthin=uD(3),Uwide=uD(9);
+ let g=0,gc=0,u=0,ui=0;for(let i=3;i<G.length;i+=4){if(G[i]>60){g++;if(Uwide[i]>60)gc++}if(Uthin[i]>60){u++;if(Gt[i]>60)ui++}}
+ const recall=g?gc/g:0,prec=u?ui/u:0,F=recall+prec?2*recall*prec/(recall+prec):0;
+ const shapeScore=clamp01((F-.6)/.35);
+ /* 3. 位置與大小 */
+ const tb=bbox(T),ub=bbox(U),tc=[(tb[0]+tb[2])/2,(tb[1]+tb[3])/2],uc=[(ub[0]+ub[2])/2,(ub[1]+ub[3])/2];
+ const off=Math.hypot(tc[0]-uc[0],tc[1]-uc[1]),ts=Math.sqrt(Math.max(1,(tb[2]-tb[0]))*Math.max(1,(tb[3]-tb[1]))),us=Math.sqrt(Math.max(1,(ub[2]-ub[0]))*Math.max(1,(ub[3]-ub[1])));
+ const ratio=us/ts,layoutScore=clamp01(1-off/14)*.5+clamp01(1-Math.abs(1-ratio)/.35)*.5;
+ /* 總分：筆畫 50%、字形 30%、位置大小 20%；筆畫數不對再扣分 */
+ let score=Math.round(100*(.5*strokeScore+.3*shapeScore+.2*layoutScore));
+ if(m!==n)score=Math.min(score,Math.round(60-8*Math.abs(m-n)));
+ const nRev=per.filter(p=>p.why==='方向寫反了').length,nOrd=per.filter(p=>/^筆順錯/.test(p.why)).length;
+ if(nOrd)score=Math.min(score,55);else if(nRev)score=Math.min(score,65);
+ score=Math.max(0,score);
+ const grade=score>=90?'S':score>=80?'A':score>=70?'B':score>=60?'C':'D';
+ const msg={S:'非常標準，跟範本幾乎一樣！',A:'寫得很好，細節再修一下',B:'不錯，形狀還可以更準',C:'有樣子了，對照範本再練',D:'差距還大，先看示範再寫'}[grade];
+ if(m!==n)tips.push(`筆畫數：寫了 ${m} 筆，標準是 ${n} 筆`);
+ if(nOrd)tips.push('筆順不對，最高 55 分');else if(nRev)tips.push('有筆畫方向寫反，最高 65 分');
+ if(off>8)tips.push(`字的位置${Math.abs(uc[0]-tc[0])>Math.abs(uc[1]-tc[1])?(uc[0]>tc[0]?'偏右':'偏左'):(uc[1]>tc[1]?'偏下':'偏上')}`);
+ if(ratio<.82)tips.push('字寫得太小');else if(ratio>1.18)tips.push('字寫得太大');
+ if(recall<.75)tips.push('有些筆畫沒寫到範本的位置');if(prec<.75)tips.push('超出範本的部分比較多');
+ const ch=traceList()[TI][0];S.trs=S.trs||{};const prev=S.trs[ch]||0;if(score>prev)S.trs[ch]=score;bump();save();
+ TFB=per.map(p=>p.s);
+ const bar=(l,v)=>`<div class="sbar"><span>${l}</span><i><b style="width:${Math.round(v*100)}%"></b></i><em>${Math.round(v*100)}</em></div>`;
+ TRES=`<div class="score2"><b class="g${grade}">${score}</b><span>分・${grade}</span></div><div>${msg}${score>prev&&prev?`（進步 ${score-prev} 分，最佳紀錄）`:prev&&score<prev?`（最佳 ${prev} 分）`:''}</div>
+ <div class="sbars">${bar('筆畫筆順',strokeScore)}${bar('字形吻合',shapeScore)}${bar('位置大小',layoutScore)}</div>
+ <div class="perst">${per.map((p,i)=>`<span class="${p.s>=.8?'ok':p.s>=.5?'mid':'bad'}">第${i+1}筆 ${Math.round(p.s*100)}${p.why?`・${p.why}`:''}</span>`).join('')}</div>
+ ${tips.length?`<div class="mute" style="margin:6px 0 0">${tips.join('・')}</div>`:''}`;
+ if(TM==='blind'){trace();say(ch)}else{document.getElementById('trres').innerHTML=TRES;drawFB();const pc=document.querySelector(`.trpick [data-ti="${TI}"] span`);if(pc)pc.innerHTML=`<em class="psc ${S.trs[ch]>=80?'ok':S.trs[ch]>=60?'mid':'bad'}">${S.trs[ch]}</em>`}}
+function drawFB(){const g=document.getElementById('fb');if(!g)return;g.innerHTML=TFB?TP.map((d,i)=>`<path d="${esc(d)}" class="fbp ${TFB[i]>=.8?'ok':TFB[i]>=.5?'mid':'bad'}"/>`).join(''):''}
 
 /* ---------- 補充 ---------- */
 const XS=[['voice','語音設定'],['key','考試重點'],['kana','五十音'],['verb','動詞變化'],['adj','形容詞'],['part','助詞'],['count','數量詞'],['keigo','敬語'],['date','日期讀法'],['jlpt','JLPT 資訊'],['data','進度管理']];
@@ -539,10 +592,10 @@ document.addEventListener('input',e=>{const t=e.target;if(t.id==='rate'){S.rate=
 document.addEventListener('click',e=>{const t=e.target.closest('[data-tr],[data-ti],[data-ts],[data-tm],[data-vg],[data-say],[data-setlv],[data-mode],[data-dir],[data-g],[data-startq],[data-qmenu],[data-opt],[data-next],[data-xt],[data-ks],[data-copy],[data-imp],[data-reset]');if(!t)return;const d=t.dataset;
  if(d.say!==undefined){e.stopPropagation();say(d.say);return}
  if(d.setlv){setLv(d.setlv);return}
- if(d.tr){const L=traceList();if(d.tr==='clear'){TSTR=[];if(TM==='blind'&&TRES){TRES=null;trace()}else redrawT()}else if(d.tr==='demo')traceDemo();else if(d.tr==='check')traceCheck();else{TI=(TI+(d.tr==='next'?1:L.length-1))%L.length;TSTR=[];TRES=null;trace();if(TM!=='blind')say(L[TI][0]);else say(L[TI][0])}return}
- if(d.ti!==undefined){TI=+d.ti;TSTR=[];TRES=null;trace();say(traceList()[TI][0]);window.scrollTo(0,0);return}
- if(d.ts){TS=d.ts;TSTR=[];TRES=null;trace();return}
- if(d.tm){TM=d.tm;TSTR=[];TRES=null;trace();return}
+ if(d.tr){const L=traceList();if(d.tr==='clear'){TSTR=[];if(TM==='blind'&&TRES){TRES=null;TFB=null;trace()}else redrawT()}else if(d.tr==='demo')traceDemo();else if(d.tr==='check')traceCheck();else{TI=(TI+(d.tr==='next'?1:L.length-1))%L.length;TSTR=[];TRES=null;TFB=null;trace();if(TM!=='blind')say(L[TI][0]);else say(L[TI][0])}return}
+ if(d.ti!==undefined){TI=+d.ti;TSTR=[];TRES=null;TFB=null;trace();say(traceList()[TI][0]);window.scrollTo(0,0);return}
+ if(d.ts){TS=d.ts;TSTR=[];TRES=null;TFB=null;trace();return}
+ if(d.tm){TM=d.tm;TSTR=[];TRES=null;TFB=null;trace();return}
  if(d.mode){buildDeck(d.mode);cards();return}
  if(d.dir){S.dir=d.dir;save();C.flip=false;cards();return}
  if(d.g){doGrade(+d.g);return}
