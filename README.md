@@ -21,3 +21,4 @@
 ## 資料來源
 - 單字表參考 Jonathan Waller 的 JLPT 詞彙表（tanos.co.uk）與 open-anki-jlpt-decks，中文釋義為本站編寫
 - 五十音筆順：KanjiVG（Ulrich Apel，CC BY-SA 3.0）
+- 描紅字形：Klee One（Fontworks，SIL Open Font License 1.1）

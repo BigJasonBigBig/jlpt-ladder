@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#fbfaf6">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 安靜、專注的課本與單字本，鼓勵但不吵鬧
    IDEA: 一本會翻面的單字卡＋一座從 N5 爬到 N1 的階梯
@@ -184,9 +184,10 @@ td.j{font-family:var(--jp);font-weight:600;white-space:nowrap}
 .gs{fill:none;stroke:color-mix(in srgb,var(--ink) 16%,transparent);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
 .gs.rev{stroke:var(--shu);stroke-opacity:.5;opacity:1!important}
 .gnum text{font:700 7px var(--sans);fill:var(--lv)}
+.gf{fill:color-mix(in srgb,var(--ink) 15%,transparent)}.gf.rev{fill:var(--shu);fill-opacity:.35}.ga{fill:var(--lv);display:none}.mk{fill:none;stroke:#fff;stroke-width:14;stroke-linecap:round;stroke-linejoin:round}
 .as{fill:none;stroke:var(--lv);stroke-width:5.5;stroke-linecap:round;stroke-linejoin:round}
 .trhead{display:flex;align-items:center;gap:12px;justify-content:center;flex-wrap:wrap}
-.trch{font:800 44px/1 var(--jp)}.trro{color:var(--mute);font-size:18px}
+.trch{font:600 46px/1 'Klee One',var(--jp)}.trpick button b{font-family:'Klee One',var(--jp)}.trro{color:var(--mute);font-size:18px}
 .trres{text-align:center;min-height:28px;margin:4px 0 10px}.trres .stars{font-size:30px;color:#e7a400;letter-spacing:4px}
 .trpick button.cur{border-color:var(--lv);background:var(--lv-s)}
 .trpick button span{color:#e7a400}
@@ -427,44 +428,45 @@ function answer(i){const it=Q.items[Q.i];if(Q.picked!==null)return;Q.picked=it.o
 
 
 /* ---------- 五十音描紅 ---------- */
-let KV=null,TI=0,TS='h',TM='trace',TSTR=[],TRES=null,TP=[];
+let KV=null,TI=0,TS='h',TM='trace',TSTR=[],TRES=null,TP=[],TG='';
 const traceList=()=>{const o=[];for(const [k,r] of KR.concat(KD)){const rs=r.split(' ');[...k].forEach((c,i)=>{if(c!=='・')o.push([TS==='k'?kata(c):c,rs[i]])})}return o};
 async function trace(){
  if(!KV){app.innerHTML='<div class="empty">正在載入筆順資料…</div>';try{KV=await fetch('data/kana.json').then(r=>r.json())}catch(e){app.innerHTML='<div class="empty"><b>筆順資料載入失敗</b><p>請連上網路後重新整理。</p></div>';return}if(cur!=='trace')return}
- const L=traceList();if(TI>=L.length)TI=0;const [ch,ro]=L[TI];const kv=KV[ch]||[[],[]];TP=kv[0];const nums=kv[1],n=TP.length;
+ const L=traceList();if(TI>=L.length)TI=0;const [ch,ro]=L[TI];const kv=KV[ch]||[[],[],''];TP=kv[0];TG=kv[2]||'';const nums=kv[1],n=TP.length;
  const hid=TM==='blind'&&!TRES,tr=S.tr||{};
  app.innerHTML=`<h1>五十音描紅</h1><p class="mute">在格子裡用手指照著寫，寫完按「檢查」。不會寫可以先看「示範筆順」。</p>
  <div class="seg"><button data-ts="h" class="${TS==='h'?'on':''}">平假名</button><button data-ts="k" class="${TS==='k'?'on':''}">片假名</button></div>
  <div class="seg"><button data-tm="trace" class="${TM==='trace'?'on':''}">描紅</button><button data-tm="half" class="${TM==='half'?'on':''}">半描</button><button data-tm="blind" class="${TM==='blind'?'on':''}">默寫</button></div>
  <div class="trhead"><span class="trch">${hid?'？':esc(ch)}</span><span class="trro">${esc(ro)}・${n} 筆</span>${spk(ch)}<span class="mute" style="margin:0">${TI+1} / ${L.length}</span></div>
  <div class="trbox" id="trbox"><svg viewBox="0 0 109 109" aria-hidden="true"><path class="grid" d="M54.5 0V109M0 54.5H109"/><path class="grid2" d="M0 0L109 109M109 0L0 109"/>
- <g id="guide">${TP.map((d,i)=>`<path d="${esc(d)}" class="gs${TM==='blind'&&TRES?' rev':''}" style="opacity:${TM==='trace'||(TM==='half'&&i===0)?1:0}"/>`).join('')}</g>
- <g class="gnum" id="gnum">${TM==='trace'?nums.map((p,i)=>`<text x="${p[0]}" y="${p[1]}">${i+1}</text>`).join(''):''}</g><g id="anim"></g></svg><canvas id="trc" aria-label="書寫區"></canvas></div>
+ <defs><mask id="m1" maskUnits="userSpaceOnUse" x="0" y="0" width="109" height="109"><path d="${esc(TP[0]||'')}" class="mk"/></mask><mask id="ma" maskUnits="userSpaceOnUse" x="0" y="0" width="109" height="109"><g id="manim"></g></mask></defs>
+ <g id="guide">${TM==='trace'?`<path d="${esc(TG)}" class="gf"/>`:TM==='half'?`<path d="${esc(TG)}" class="gf" mask="url(#m1)"/>`:TRES?`<path d="${esc(TG)}" class="gf rev"/>`:''}</g>
+ <g class="gnum" id="gnum">${TM==='trace'?nums.map((p,i)=>`<text x="${p[0]}" y="${p[1]}">${i+1}</text>`).join(''):''}</g><path id="anim" d="${esc(TG)}" class="ga" mask="url(#ma)"/></svg><canvas id="trc" aria-label="書寫區"></canvas></div>
  <div class="trres" id="trres">${TRES||''}</div>
  <div class="acts3"><button class="btn" data-tr="demo">示範筆順</button><button class="btn" data-tr="clear">清除</button><button class="btn pri" data-tr="check">檢查</button></div>
  <div class="acts"><button class="btn" data-tr="prev">上一個</button><button class="btn ai" data-tr="next">下一個</button></div>
  <h2>選字</h2><div class="kana trpick">${L.map(([c,r],i)=>`<button data-ti="${i}" class="${i===TI?'cur':''}"><b>${esc(c)}</b><span>${tr[c]?'★'.repeat(tr[c]):`<i style="color:var(--mute);font-style:normal">${esc(r)}</i>`}</span></button>`).join('')}</div>
- <p class="foot">筆順資料：KanjiVG（Ulrich Apel，CC BY-SA 3.0）</p>`;
+ <p class="foot">筆順資料：KanjiVG（Ulrich Apel，CC BY-SA 3.0）・字形：Klee One（Fontworks，SIL OFL）</p>`;
  setupCanvas();
 }
 let redrawT=()=>{};
 function setupCanvas(){const cv=document.getElementById('trc'),box=document.getElementById('trbox');if(!cv)return;const sz=box.clientWidth,dpr=window.devicePixelRatio||1;cv.width=sz*dpr;cv.height=sz*dpr;const x=cv.getContext('2d');x.scale(dpr,dpr);const k=sz/109;
- redrawT=()=>{x.clearRect(0,0,sz,sz);x.lineCap='round';x.lineJoin='round';x.strokeStyle=getComputedStyle(cv).color;x.lineWidth=6.5*k;for(const s of TSTR){x.beginPath();s.forEach((p,i)=>i?x.lineTo(p[0]*k,p[1]*k):x.moveTo(p[0]*k,p[1]*k));if(s.length===1)x.lineTo(s[0][0]*k+.1,s[0][1]*k);x.stroke()}};
+ redrawT=()=>{x.clearRect(0,0,sz,sz);x.lineCap='round';x.lineJoin='round';x.strokeStyle=getComputedStyle(cv).color;x.lineWidth=5*k;for(const s of TSTR){x.beginPath();s.forEach((p,i)=>i?x.lineTo(p[0]*k,p[1]*k):x.moveTo(p[0]*k,p[1]*k));if(s.length===1)x.lineTo(s[0][0]*k+.1,s[0][1]*k);x.stroke()}};
  let cs=null;const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*109,(e.clientY-r.top)/r.height*109]};
  cv.onpointerdown=e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}cs=[pt(e)];TSTR.push(cs);if(TRES&&TM!=='blind'){TRES=null;document.getElementById('trres').innerHTML=''}redrawT()};
  cv.onpointermove=e=>{if(!cs)return;const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const ev of evs)cs.push(pt(ev));redrawT()};
  cv.onpointerup=cv.onpointercancel=()=>{cs=null};
  redrawT()}
-function traceDemo(){const g=document.getElementById('anim'),nm=document.getElementById('gnum');if(!g)return;const L=traceList(),kv=KV[L[TI][0]];
+function traceDemo(){const g=document.getElementById('anim'),nm=document.getElementById('gnum');if(!g||!TG)return;if(!g)return;const L=traceList(),kv=KV[L[TI][0]];
  nm.innerHTML=kv[1].map((p,i)=>`<text x="${p[0]}" y="${p[1]}">${i+1}</text>`).join('');
- g.innerHTML=TP.map(d=>`<path d="${esc(d)}" class="as"/>`).join('');let t=0;
- [...g.children].forEach(p=>{const len=p.getTotalLength();p.style.strokeDasharray=len;p.style.strokeDashoffset=len;setTimeout(()=>{p.style.transition='stroke-dashoffset .6s linear';p.style.strokeDashoffset=0},t+30);t+=750});
- setTimeout(()=>{if(g.isConnected){g.innerHTML='';if(TM!=='trace')nm.innerHTML=''}},t+900)}
+ const mg=document.getElementById('manim');g.style.display='inline';mg.innerHTML=TP.map(d=>`<path d="${esc(d)}" class="mk"/>`).join('');let t=0;
+ [...mg.children].forEach(p=>{const len=p.getTotalLength()+2;p.style.strokeDasharray=len;p.style.strokeDashoffset=len;setTimeout(()=>{p.style.transition='stroke-dashoffset .7s ease-in-out';p.style.strokeDashoffset=0},t+30);t+=850});
+ setTimeout(()=>{if(g.isConnected){g.style.display='none';mg.innerHTML='';if(TM!=='trace')nm.innerHTML=''}},t+1200)}
 function traceCheck(){if(!TSTR.length){toast('先在格子裡寫寫看');return}
  const N=120,k=N/109,mk=()=>{const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');x.setTransform(k,0,0,k,0,0);x.lineCap='round';x.lineJoin='round';x.strokeStyle='#000';return x};
- const gD=(x,w)=>{x.lineWidth=w;for(const d of TP)x.stroke(new Path2D(d));return x.getImageData(0,0,N,N).data};
+ const gD=(x,w)=>{if(TG){const gp=new Path2D(TG);x.fill(gp);if(w){x.lineWidth=w;x.stroke(gp)}}else{x.lineWidth=w||3;for(const d of TP)x.stroke(new Path2D(d))}return x.getImageData(0,0,N,N).data};
  const uD=(x,w)=>{x.lineWidth=w;for(const s of TSTR){x.beginPath();s.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));if(s.length===1)x.lineTo(s[0][0]+.5,s[0][1]);x.stroke()}return x.getImageData(0,0,N,N).data};
- const gThin=gD(mk(),3),uThick=uD(mk(),15),uThin=uD(mk(),4),gThick=gD(mk(),17);
+ const gThin=gD(mk(),0),uThick=uD(mk(),12),uThin=uD(mk(),4),gThick=gD(mk(),12);
  let g=0,gc=0,u=0,uo=0;for(let i=3;i<gThin.length;i+=4){if(gThin[i]>40){g++;if(uThick[i]>40)gc++}if(uThin[i]>40){u++;if(gThick[i]<=40)uo++}}
  const cov=g?gc/g:0,out=u?uo/u:1,n=TP.length,m=TSTR.length;
  let ok=0;for(let i=0;i<Math.min(n,m);i++){const mm=TP[i].match(/M\s*(-?[\d.]+)[ ,]+(-?[\d.]+)/);if(!mm)continue;const dx=TSTR[i][0][0]-+mm[1],dy=TSTR[i][0][1]-+mm[2];if(Math.hypot(dx,dy)<24)ok++}

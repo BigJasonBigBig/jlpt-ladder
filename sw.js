@@ -1,6 +1,6 @@
 // 日文天國 離線快取：有網路時抓最新版，沒網路時用快取
 // 每次更新網站時把 VERSION 改一下（例如 v2 → v3）
-const VERSION='nihongo-v2';
+const VERSION='nihongo-v3';
 const FILES=['./','index.html','manifest.json','apple-touch-icon.png','icon-192.png','icon-512.png','data/kana.json',
  ...['N5','N4','N3','N2','N1'].flatMap(l=>['data/v'+l+'.json','data/g'+l+'.json'])];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
