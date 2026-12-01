@@ -266,7 +266,7 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;
 const plain=s=>String(s).replace(/[【】]/g,'');
 const markEx=s=>esc(s).replace(/【(.+?)】/,'<mark>$1</mark>');
 let ttsOK=('speechSynthesis' in window);
-const MALE=/otoya|hattori|keita|ichiro|daichi|naoki|takumi|male|男/i,FEMALE=/kyoko|o-ren|haruka|ayumi|nanami|aoi|mayu|shiori|sayaka|mizuki|female|女|google/i,NAT=/natural|online|neural|enhanced|premium|siri|拡張|高品質/i;
+const MALE=/\b(otoya|hattori|keita|ichiro|daichi|naoki|takumi|eddy|reed|rocko|grandpa)\b|\bmale\b|男/i,FEMALE=/kyoko|o-ren|haruka|ayumi|nanami|aoi|mayu|shiori|sayaka|mizuki|\bflo\b|grandma|sandy|shelley|female|女|google/i,NAT=/natural|online|neural|enhanced|premium|siri|拡張|高品質/i;
 let VOICES=[];
 function loadVoices(){try{VOICES=speechSynthesis.getVoices().filter(v=>/^ja/i.test(v.lang)||/japan|日本/i.test(v.name))}catch(e){VOICES=[]}return VOICES}
 const vGender=v=>MALE.test(v.name)?'m':FEMALE.test(v.name)?'f':'?';
@@ -274,7 +274,12 @@ function pickVoice(){const vs=VOICES.length?VOICES:loadVoices();if(!vs.length)re
  if(S.vn){const v=vs.find(v=>v.name===S.vn);if(v)return v}
  const g=S.vg||'f',sc=v=>(vGender(v)===g?10:0)+(NAT.test(v.name)?5:0)+(v.localService?0:1);
  return vs.slice().sort((a,b)=>sc(b)-sc(a))[0]}
-function say(t){if(!ttsOK){toast('此瀏覽器不支援語音朗讀');return}try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(plain(t));u.lang='ja-JP';u.rate=S.rate||.9;const v=pickVoice();if(v){u.voice=v;if((S.vg||'f')==='m'&&vGender(v)!=='m'&&!S.vn)u.pitch=.7}speechSynthesis.speak(u)}catch(e){}}
+let UT=null,warmed=false;
+function speakNow(t){const u=new SpeechSynthesisUtterance(plain(t));u.lang='ja-JP';u.rate=S.rate||.9;const v=pickVoice();if(v){u.voice=v;if((S.vg||'f')==='m'&&vGender(v)!=='m'&&!S.vn)u.pitch=.55}UT=u;u.onend=u.onerror=()=>{if(UT===u)UT=null};speechSynthesis.speak(u)}
+function say(t){if(!ttsOK){toast('此瀏覽器不支援語音朗讀');return}try{warm();if(warmed===1){setTimeout(()=>speakNow(t),300);return}if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();setTimeout(()=>speakNow(t),150)}else speakNow(t)}catch(e){}}
+/* iPhone 第一次發音會被切掉開頭：第一次碰螢幕時先用無聲語音把引擎叫醒 */
+function warm(){if(warmed||!ttsOK)return;warmed=1;try{loadVoices();const u=new SpeechSynthesisUtterance('。');u.lang='ja-JP';u.volume=0;u.rate=1.5;UT=u;u.onend=u.onerror=()=>{warmed=true;if(UT===u)UT=null};speechSynthesis.speak(u);setTimeout(()=>{warmed=true},600)}catch(e){warmed=true}}
+addEventListener('pointerdown',warm,{capture:true,passive:true});addEventListener('keydown',warm,{capture:true});
 const SPK='<svg class="i" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 010 7"/></svg>';
 const spk=(t,sm)=>`<button class="spk${sm?' sm':''}" data-say="${esc(t)}" aria-label="朗讀">${SPK}</button>`;
 const STAR='<span class="star" title="考試重點">★</span>';
@@ -562,8 +567,8 @@ function extra(){
   <div class="vrow"><button class="btn pri" data-say="こんにちは。日本語の勉強を一緒に頑張りましょう。">試聽</button><span class="mute" style="margin:0">目前使用：${cur?esc(cur.name):'裝置沒有日文語音'}</span></div></div>
   <h2>這台裝置上的日文語音（女 ${fm}・男 ${ml}）</h2>
   ${vs.length?`<div class="vbox"><label class="chk"><input type="radio" name="vn" data-vn="" ${!S.vn?'checked':''}> 自動（依上面的男女聲挑最自然的）</label>${vs.map(v=>`<label class="chk" style="white-space:normal"><input type="radio" name="vn" data-vn="${esc(v.name)}" ${S.vn===v.name?'checked':''}> ${esc(v.name)} <span class="tag">${{f:'女',m:'男','?':'未知'}[vGender(v)]}</span>${NAT.test(v.name)?'<span class="tag" style="--c:var(--c-N5)">自然</span>':''}</label>`).join('')}</div>`:'<p class="empty">這個瀏覽器目前沒有提供日文語音。</p>'}
-  ${S.vg==='m'&&!ml?'<div class="note">這台裝置沒有日文男聲，目前用降低音調的方式模擬。可依下方說明安裝男聲後會更自然。</div>':''}
-  <div class="note"><b>怎麼取得最自然的人聲</b><ul><li><b>Windows / Mac 的 Microsoft Edge</b>：內建雲端自然語音「Nanami（女）」「Keita（男）」，名稱帶有 Online (Natural)，最接近真人。</li><li><b>iPhone / iPad</b>：設定 → 輔助使用 → 朗讀內容 → 聲音 → 日文，下載 Kyoko（女）、Otoya（男）的「加強版」，再回來重新整理。</li><li><b>Mac Safari / Chrome</b>：系統設定 → 輔助使用 → 朗讀內容 → 系統聲音 → 管理聲音，下載日文 Kyoko / Otoya。</li><li><b>Android</b>：設定 → 文字轉語音 → Google 語音服務 → 安裝日文語音資料，可選不同聲線。</li></ul>語音由你的裝置提供，不同手機、瀏覽器能選的聲音不同。</div>`}
+  ${S.vg==='m'&&!ml?'<div class="note"><b>這台裝置目前沒有日文男聲</b>，選男聲時只能用「降低音調的女聲」代替，聽起來不會像真的男生。iPhone 請照下方步驟下載 Otoya（男），下載後要把日文天國完全關掉（從多工畫面往上滑掉）再重新打開，清單裡出現 Otoya 才算成功。</div>':''}
+  <div class="note"><b>怎麼取得最自然的人聲</b><ul><li><b>Windows / Mac 的 Microsoft Edge</b>：內建雲端自然語音「Nanami（女）」「Keita（男）」，名稱帶有 Online (Natural)，最接近真人。</li><li><b>iPhone / iPad</b>：設定 → 輔助使用 → 朗讀內容 → 聲音 → 日文 → 點 Otoya（男）旁的下載，建議選「加強版」比較自然。下載完把日文天國完全關掉再打開。</li><li><b>Mac Safari / Chrome</b>：系統設定 → 輔助使用 → 朗讀內容 → 系統聲音 → 管理聲音，下載日文 Kyoko / Otoya。</li><li><b>Android</b>：設定 → 文字轉語音 → Google 語音服務 → 安裝日文語音資料，可選不同聲線。</li></ul>語音由你的裝置提供，不同手機、瀏覽器能選的聲音不同。</div>`}
  if(XT==='key'){const ks=LV.map(l=>[l,W[l].filter(x=>x.k).length,W[l].filter(x=>x.ex).length,G[l].filter(g=>g.k).length]);
   b=`${tbl(['級別','★重點單字','附例句單字','★重點文法'],ks.map(r=>r.map(String)))}
   <div class="note"><b>重點是怎麼挑的</b><ul><li>JLPT 自 2010 年新制後不再公開完整歷屆試題，官方只出版兩冊《日本語能力試験 公式問題集》，各級各收約一回份的實際考題。</li><li>因此本站的 ★ 不是逐題統計歷屆考題的結果，而是依各級常見出題範圍（文字語彙、文法題型）挑出的高頻核心單字與文法，供優先複習。</li><li>想做真題：建議購買《公式問題集》第一、二集（凡人社），官方網站也提供部分題目的 PDF 與音檔。</li></ul></div>
