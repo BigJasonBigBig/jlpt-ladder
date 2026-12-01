@@ -97,7 +97,7 @@ input[type=search],textarea{font:16px var(--sans);width:100%;padding:12px 14px;b
 .empty{text-align:center;padding:36px 16px;color:var(--mute)}
 .deck{perspective:1300px;margin:10px 0 14px}
 #sw{touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
-.card{position:relative;height:clamp(290px,50vh,420px);transform-style:preserve-3d;transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+.card{position:relative;height:clamp(250px,44vh,400px);transform-style:preserve-3d;transition:transform .45s cubic-bezier(.2,.7,.2,1)}
 .card.flipped{transform:rotateY(180deg)}
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:22px;background:var(--card);border:1px solid var(--line);box-shadow:0 22px 40px -26px rgba(0,0,0,.45);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:28px 22px;text-align:center;background-image:linear-gradient(var(--line) 1px,transparent 1px);background-size:100% 44px;background-position:0 22px}
 .back{transform:rotateY(180deg)}
@@ -203,6 +203,12 @@ td.j{font-family:var(--jp);font-weight:600;white-space:nowrap}
 .perst .ok{color:var(--ok);border-color:var(--ok)}.perst .mid{color:#d97100;border-color:#d97100}.perst .bad{color:var(--shu);border-color:var(--shu)}
 .fbp{fill:none;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:3 2.5;opacity:.95}.fbp.ok{stroke:#2d9a5f}.fbp.mid{stroke:#e08a00}.fbp.bad{stroke:#e0402a}
 .psc{font-style:normal;font-weight:700;font-size:12px}.psc.ok{color:var(--ok)}.psc.mid{color:#d97100}.psc.bad{color:var(--shu)}
+
+.cbar{display:flex;gap:8px;align-items:center;margin:2px 0 8px}.cbar .sel{flex:1 1 auto;min-width:0}.ctitle{font-size:18px;white-space:nowrap}
+.cset{min-height:44px;padding:0 14px;flex:none}.cset.on{background:var(--lv);border-color:var(--lv);color:#fff}
+.cpanel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 12px 10px;margin-bottom:8px}.cpanel[hidden]{display:none}
+.deck{margin:6px 0 10px}
+.todo{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.todo .big2{font:800 40px/1 var(--sans);color:var(--lv)}
 @media(max-width:600px){
  .wl li{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"s w d" "s m d" "x x x"}
  .wl li .exs{grid-area:x;margin-top:4px}
@@ -240,13 +246,14 @@ const DESC={N5:['入門','假名、基本句型'],N4:['基礎','日常會話'],N
 const app=document.getElementById('app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LV=['N5','N4','N3','N2','N1'];
-const W={},G={},WID={},GID={};
+const W={},G={},WID={},GID={},QW={},NQ={};
 for(const l of LV){W[l]=[];G[l]=[]}
 async function load(){
  app.innerHTML='<div class="empty" style="padding:80px 16px"><div class="logo" style="margin:0 auto 14px;width:52px;height:52px;font-size:28px">階</div>正在載入單字與文法資料…</div>';
  await Promise.all(LV.map(async l=>{
   const [v,g]=await Promise.all([fetch('data/v'+l+'.json').then(r=>r.json()),fetch('data/g'+l+'.json').then(r=>r.json())]);
-  W[l]=v.map(([w,r,m,ex,zh,k],i)=>{const o={id:l+'|'+w+'|'+r,n:i,lv:l,w,r:r||'',m,ex:ex||'',zh:zh||'',k:!!k};WID[o.id]=o;return o});
+  W[l]=v.map(([w,r,m,ex,zh,k],i)=>{const o={id:l+'|'+w+'|'+r,n:i,lv:l,w:w.replace(/\s*;\s*/g,'・'),r:(r||'').replace(/\s*;\s*/g,'・'),m,ex:ex||'',zh:zh||'',k:!!k};o.sp=(o.r||o.w).split('・')[0].replace(/[～〜]/g,'');o.af=/^[～〜…]|[～〜…]$/.test(o.w)||/^…|…$/.test(m);WID[o.id]=o;return o});
+  QW[l]=W[l].filter(x=>!x.af);NQ[l]=QW[l].filter(x=>x.k).concat(QW[l].filter(x=>!x.k));
   G[l]=g.map((x,i)=>{const o={id:l+'g'+i,lv:l,p:x[0],m:x[1],c:x[2],ex:x[3],zh:x[4],k:!!x[5]};GID[o.id]=o;return o});
  }));
 }
@@ -288,8 +295,8 @@ let tt;function toast(m){const e=document.getElementById('toast');e.textContent=
 let cur='home',C=null,Q=null,XT='voice',KS='h';
 const wf={q:'',f:'all',all:false,g:0},gf={q:'',f:'all'};
 let cg=0;
-function groupOpts(sel,withAll=true){const n=Math.ceil(W[S.lv].length/100);let o=withAll?`<option value="-1" ${sel<0?'selected':''}>全部 ${W[S.lv].length} 字</option>`:'';
- for(let i=0;i<n;i++){const a=i*100+1,b=Math.min((i+1)*100,W[S.lv].length),m=W[S.lv].slice(i*100,i*100+100).filter(x=>status(x.id)===2).length;o+=`<option value="${i}" ${sel===i?'selected':''}>第 ${i+1} 組（${a}–${b}）・已熟 ${m}</option>`}return o}
+function groupOpts(sel,withAll=true){const GL=QW[S.lv],n=Math.ceil(GL.length/100);let o=withAll?`<option value="-1" ${sel<0?'selected':''}>全部 ${W[S.lv].length} 字</option>`:'';
+ for(let i=0;i<n;i++){const a=i*100+1,b=Math.min((i+1)*100,GL.length),m=GL.slice(i*100,i*100+100).filter(x=>status(x.id)===2).length;o+=`<option value="${i}" ${sel===i?'selected':''}>第 ${i+1} 組（${a}–${b}）・已熟 ${m}</option>`}return o}
 
 function lvBar(){document.getElementById('lvs').innerHTML=LV.map(l=>`<button role="tab" style="--c:var(--c-${l})" aria-selected="${S.lv===l}" class="${S.lv===l?'on':''}" data-setlv="${l}">${l}</button>`).join('');document.documentElement.style.setProperty('--lv',`var(--c-${S.lv})`)}
 function setLv(l){if(!LV.includes(l))return;S.lv=l;C=null;Q=null;wf.g=0;cg=0;save();lvBar();render()}
@@ -300,12 +307,14 @@ function home(){
  const all=Object.keys(S.srs).filter(k=>S.srs[k][0]>=4).length;
  const steps=LV.map((v,i)=>{const w=W[v],m=w.filter(x=>status(x.id)===2).length,pct=Math.round(m/w.length*100);
   return `<button class="step ${l===v?'on':''}" style="--i:${i};--c:var(--c-${v})" data-setlv="${v}"><b>${v}</b><span class="t">${DESC[v][0]}<small>${DESC[v][1]}・${w.length} 字・${G[v].length} 文法</small></span><span class="p">已熟 ${pct}%</span><span class="bar"><i style="width:${pct}%"></i></span></button>`}).reverse().join('');
- app.innerHTML=`<h1>一階一階，爬上 N1</h1><p class="mute">選一個級別開始。單字卡會依照你的記憶狀況安排複習時間。</p>
+ app.innerHTML=`<h1>一階一階，爬上 N1</h1>
+ <section class="panel" style="margin-top:10px"><h2>今天・${l} ${DESC[l][0]}</h2><div class="todo"><span class="big2">${due+Math.min(S.nc||15,NQ[l].filter(x=>!S.srs[x.id]).length)}</span><span class="mute" style="margin:0">張卡要練<br>待複習 ${due}・新卡 ${Math.min(S.nc||15,NQ[l].filter(x=>!S.srs[x.id]).length)}</span></div>
+ <div class="acts"><a class="btn pri" href="#cards" style="grid-column:1/-1;min-height:54px;font-size:17px">開始背單字卡</a><button class="btn ai" data-startq="key">★ ${l} 重點單字測驗</button><button class="btn ai" data-startq="gk">★ ${l} 重點文法測驗</button><a class="btn ai" href="#trace">五十音描紅</a><button class="btn ai" data-startq="la">聽力練習</button><a class="btn" href="#words">${l} 單字表</a><a class="btn" href="#grammar">${l} 文法</a></div>
+ <div class="stats" style="margin-bottom:0"><div class="stat"><b>${streak()}</b><span>連續學習天數</span></div><div class="stat"><b>${S.days[dk(new Date())]||0}</b><span>今日練習次數</span></div><div class="stat"><b>${all}</b><span>已熟單字（全部）</span></div><div class="stat"><b>${Object.keys(S.wrong).length}</b><span>錯題本</span></div></div>
+ </section>
+ <h2>選擇級別</h2><p class="mute">點一階切換級別，條狀是已熟比例。</p>
  <div class="ladder">${steps}<div class="floor"></div></div>
- <section class="panel"><h2>${l}・${DESC[l][0]}</h2><p class="mute">今天待複習 ${due} 張・尚未學過 ${nw} 張</p>
- <div class="stats"><div class="stat"><b>${streak()}</b><span>連續學習天數</span></div><div class="stat"><b>${S.days[dk(new Date())]||0}</b><span>今日練習次數</span></div><div class="stat"><b>${all}</b><span>已熟單字（全部）</span></div><div class="stat"><b>${Object.keys(S.wrong).length}</b><span>錯題本</span></div></div>
- <div class="acts"><a class="btn pri" href="#cards">開始背單字卡</a><button class="btn ai" data-startq="key">★ ${l} 重點單字測驗</button><button class="btn ai" data-startq="gk">★ ${l} 重點文法測驗</button><a class="btn ai" href="#trace">五十音描紅</a><button class="btn ai" data-startq="la">聽力練習</button><a class="btn ai" href="#quiz">做 10 題練習</a><a class="btn" href="#words">${l} 單字表</a><a class="btn" href="#grammar">${l} 文法</a></div></section>
- <section class="note"><b>建議學習節奏</b><ul><li>每天：單字卡「今日複習」一輪，新卡依單字表順序每天加入（可調 10–50 張）</li><li>想集中攻一段：用「分組練習」，每組 100 字，練到「已熟」再換下一組</li><li>每天：讀 1–2 個文法並朗讀例句</li><li>每週：做「文法填空」與「錯題複習」，把錯題清空</li><li>N5 還不熟假名的話，先到「補充 → 五十音」</li></ul></section>
+ <section class="note"><b>建議學習節奏</b><ul><li>每天：單字卡「今日複習」一輪，新卡先出★重點單字，再依單字表順序加入（可在單字卡「設定」調 10–50 張）</li><li>想集中攻一段：用「分組練習」，每組 100 字，練到「已熟」再換下一組</li><li>每天：讀 1–2 個文法並朗讀例句</li><li>每週：做「文法填空」與「錯題複習」，把錯題清空</li><li>N5 還不熟假名的話，先到「補充 → 五十音」</li></ul></section>
  <p class="foot">共收錄 ${LV.reduce((a,v)=>a+W[v].length,0)} 個單字、${LV.reduce((a,v)=>a+G[v].length,0)} 項文法。單字表參考 Jonathan Waller 的 JLPT 詞彙表（tanos.co.uk）與 open-anki-jlpt-decks 整理，中文釋義為本站編寫；新制 JLPT 官方未公布詞彙表，分級僅供參考。學習進度只儲存在這個瀏覽器，可在「補充 → 進度管理」匯出備份。</p>`;
 }
 
@@ -318,11 +327,11 @@ function words(){
  <p class="mute" id="wc"></p><ul class="wl" id="wl"></ul><button class="btn" id="wmore" style="width:100%;margin-top:10px;display:none">顯示更多</button>`;
  let lim=120;
  const draw=()=>{const q=wf.q.trim().toLowerCase();let src=wf.all&&q?LV.flatMap(l=>W[l]):W[S.lv];
-  if(!q&&wf.g>=0&&wf.f!=='k')src=src.slice(wf.g*100,wf.g*100+100);
+  if(!q&&wf.g>=0&&wf.f!=='k')src=QW[S.lv].slice(wf.g*100,wf.g*100+100);
   let list=src.filter(x=>(!q||(x.w+x.r+x.m).toLowerCase().includes(q))&&(wf.f==='all'||(wf.f==='k'?x.k:String(status(x.id))===wf.f)));
   document.getElementById('wc').textContent=`共 ${list.length} 個單字`+(q?'（搜尋時不分組）':wf.f==='k'?'（重點單字不分組）':'')+(wf.all&&!q?'　輸入關鍵字後才會搜尋全部級別':'');document.getElementById('wg').parentElement.style.display=wf.f==='k'||q?'none':'';
   const shown=list.slice(0,lim);
-  document.getElementById('wl').innerHTML=list.length?shown.map(x=>`<li>${spk(x.r||x.w)}<div><span class="jw">${esc(x.w)}${x.k?STAR:''}${x.lv!==S.lv?`<span class="tag" style="--c:var(--c-${x.lv})">${x.lv}</span>`:''}</span><span class="rd">${esc(x.r)}</span></div><span class="mn">${esc(x.m)}</span><i class="dot s${status(x.id)}" title="${['未學','學習中','已熟'][status(x.id)]}"></i>${x.ex?`<div class="exs">${spk(x.ex,1)}<div><div class="jp">${markEx(x.ex)}</div>${esc(x.zh)}</div></div>`:''}</li>`).join(''):'<li class="empty">找不到符合的單字</li>';
+  document.getElementById('wl').innerHTML=list.length?shown.map(x=>`<li>${spk(x.sp)}<div><span class="jw">${esc(x.w)}${x.k?STAR:''}${x.af?'<span class="tag">接辭</span>':''}${x.lv!==S.lv?`<span class="tag" style="--c:var(--c-${x.lv})">${x.lv}</span>`:''}</span><span class="rd">${esc(x.r)}</span></div><span class="mn">${esc(x.m)}</span><i class="dot s${status(x.id)}" title="${['未學','學習中','已熟'][status(x.id)]}"></i>${x.ex?`<div class="exs">${spk(x.ex,1)}<div><div class="jp">${markEx(x.ex)}</div>${esc(x.zh)}</div></div>`:''}</li>`).join(''):'<li class="empty">找不到符合的單字</li>';
   const mb=document.getElementById('wmore');mb.style.display=list.length>lim?'flex':'none';mb.textContent=`顯示更多（還有 ${list.length-lim} 個）`};
  document.getElementById('wq').oninput=e=>{wf.q=e.target.value;lim=120;draw()};
  document.getElementById('wall').onchange=e=>{wf.all=e.target.checked;draw()};
@@ -333,8 +342,8 @@ function words(){
 }
 
 /* ---------- 單字卡 ---------- */
-function buildDeck(mode){const ws=W[S.lv];let q;
- if(mode==='due')q=shuffle(ws.filter(x=>isDue(x.id))).concat(ws.filter(x=>!S.srs[x.id]).slice(0,S.nc||15));
+function buildDeck(mode){const ws=QW[S.lv];let q;
+ if(mode==='due')q=shuffle(W[S.lv].filter(x=>isDue(x.id))).concat(NQ[S.lv].filter(x=>!S.srs[x.id]).slice(0,S.nc||15));
  else if(mode==='weak')q=shuffle(ws.filter(x=>S.srs[x.id]&&S.srs[x.id][0]<2));
  else if(mode==='grp')q=shuffle(ws.slice(cg*100,cg*100+100));
  else if(mode==='key')q=shuffle(ws.filter(x=>x.k));
@@ -352,13 +361,15 @@ function cards(){
   body=`<div class="prog"><i style="width:${pct}%"></i></div>
   <div class="deck"><div id="sw"><div class="card ${C.flip?'flipped':''}" id="card" tabindex="0" aria-label="單字卡，按空白鍵翻面">
    <div class="face front"><span class="cnt">${C.i+1} / ${C.q.length}</span><span class="stamp">${x.lv}${x.k?' ★':''}</span>${jz?jp:zh}<span class="hint">點一下翻面・左滑忘了・右滑記得</span></div>
-   <div class="face back"><span class="cnt">${C.i+1} / ${C.q.length}</span><span class="stamp">${x.lv}${x.k?' ★':''}</span>${backJ}${spk(x.r||x.w)}</div>
+   <div class="face back"><span class="cnt">${C.i+1} / ${C.q.length}</span><span class="stamp">${x.lv}${x.k?' ★':''}</span>${backJ}${spk(x.sp)}</div>
   </div></div></div>
   <div class="grades"><button class="g0" data-g="0">忘了<small>本輪稍後再考</small></button><button data-g="1">模糊<small>明天複習</small></button><button class="g2" data-g="2">記得<small>${INT[Math.min(5,((S.srs[x.id]||[0])[0])+1)]} 天後</small></button></div>`}
- app.innerHTML=`<h1>${S.lv} 單字卡</h1>
- <div class="seg">${modes.map(([k,t])=>`<button data-mode="${k}" class="${C.mode===k?'on':''}">${t}</button>`).join('')}</div>
- <div class="tools">${C.mode==='grp'?`<select id="cg" class="sel" aria-label="選擇分組">${groupOpts(cg,false)}</select>`:''}${C.mode==='due'?`<label class="chk" for="nc">每天新卡</label><select id="nc" class="sel" style="flex:0 0 auto">${[10,15,20,30,50].map(n=>`<option ${n===(S.nc||15)?'selected':''}>${n}</option>`).join('')}</select>`:''}</div>
- <div class="seg"><button data-dir="jz" class="${S.dir==='jz'?'on':''}">日 → 中</button><button data-dir="zj" class="${S.dir==='zj'?'on':''}">中 → 日</button><button data-vg="f" class="${(S.vg||'f')==='f'?'on':''}">女聲</button><button data-vg="m" class="${S.vg==='m'?'on':''}">男聲</button></div>${body}`;
+ const nDue=W[S.lv].filter(x=>isDue(x.id)).length;
+ app.innerHTML=`<div class="cbar"><select id="cmode" class="sel" aria-label="練習模式">${modes.map(([k,t])=>`<option value="${k}" ${C.mode===k?'selected':''}>${S.lv} ${t}${k==='due'?`（待 ${nDue}）`:''}</option>`).join('')}</select><button class="btn cset ${S.cs?'on':''}" data-cset="1" aria-expanded="${!!S.cs}">設定</button></div>
+ ${C.mode==='grp'?`<div class="tools" style="margin-bottom:6px"><select id="cg" class="sel" aria-label="選擇分組">${groupOpts(cg,false)}</select></div>`:''}
+ <div class="cpanel" ${S.cs?'':'hidden'}><div class="seg"><button data-dir="jz" class="${S.dir==='jz'?'on':''}">日 → 中</button><button data-dir="zj" class="${S.dir==='zj'?'on':''}">中 → 日</button><button data-vg="f" class="${(S.vg||'f')==='f'?'on':''}">女聲</button><button data-vg="m" class="${S.vg==='m'?'on':''}">男聲</button></div>
+ <div class="tools"><label class="chk" for="nc">每天新卡</label><select id="nc" class="sel" style="flex:0 0 auto">${[10,15,20,30,50].map(n=>`<option ${n===(S.nc||15)?'selected':''}>${n}</option>`).join('')}</select><span class="mute" style="margin:0">新卡會先出★重點單字</span></div></div>${body}`;
+ const cms=document.getElementById('cmode');if(cms)cms.onchange=e=>{buildDeck(e.target.value);cards()};
  const cgs=document.getElementById('cg');if(cgs)cgs.onchange=e=>{cg=+e.target.value;buildDeck('grp');cards()};
  const ncs=document.getElementById('nc');if(ncs)ncs.onchange=e=>{S.nc=+e.target.value;save();buildDeck('due');cards()};
  const sw=document.getElementById('sw');if(!sw)return;
@@ -370,7 +381,7 @@ function cards(){
   else{sw.style.transform='';if(Math.abs(dx)<6)flip()}};
  window.onpointermove=mv;window.onpointerup=up;window.onpointercancel=()=>{if(sx===null)return;sx=null;sw.style.transition='transform .25s';sw.style.transform=''};
 }
-function flip(){if(!C)return;C.flip=!C.flip;const c=document.getElementById('card');if(c)c.classList.toggle('flipped',C.flip);if(C.flip){const x=C.q[C.i];if(x&&S.dir==='zj')say(x.r||x.w)}}
+function flip(){if(!C)return;C.flip=!C.flip;const c=document.getElementById('card');if(c)c.classList.toggle('flipped',C.flip);if(C.flip){const x=C.q[C.i];if(x&&S.dir==='zj')say(x.sp)}}
 let lockG=0;
 function doGrade(g,sw){if(!C||C.i>=C.q.length||(lockG&&!sw))return;const x=C.q[C.i];grade(x.id,g);C.res[g]++;if(g===0&&!C.re.has(x.id)){C.re.add(x.id);C.q.push(x)}C.i++;C.flip=false;cards()}
 
@@ -397,22 +408,22 @@ const QT=[['key','★重點單字','考試常見高頻單字'],['wx','例句填�
 function simScore(a,b){let s=0;for(let i=1;i<=2;i++){if(a.slice(-i)===b.slice(-i))s++;else break}if(Math.abs(a.length-b.length)<=1)s+=.5;return s}
 function choicesSim(ans,pool){const u=shuffle([...new Set(pool)].filter(v=>v&&v!==ans));u.sort((a,b)=>simScore(ans,b)-simScore(ans,a));return shuffle([ans,...shuffle(u.slice(0,8)).slice(0,3)])}
 function choices(ans,pool){const s=new Set([ans]);for(const v of shuffle(pool.slice())){if(s.size>=4)break;if(v&&v!==ans)s.add(v)}return shuffle([...s])}
-function qWord(x,t){const pool=W[x.lv],info=`${x.w}${x.r?'（'+x.r+'）':''}：${x.m}`,base={key:'w:'+x.id,exp:esc(info)+(x.ex?`<br>${markEx(x.ex)}<br><span style="color:var(--mute)">${esc(x.zh)}</span>`:''),say:x.ex||x.r||x.w};
+function qWord(x,t){const pool=QW[x.lv],info=`${x.w}${x.r?'（'+x.r+'）':''}：${x.m}`,base={key:'w:'+x.id,exp:esc(info)+(x.ex?`<br>${markEx(x.ex)}<br><span style="color:var(--mute)">${esc(x.zh)}</span>`:''),say:x.ex||x.sp};
  if(t==='mw')return{...base,qt:'mw',p:x.m,cls:'zh',sub:'選出對應的日文',ans:x.w,opts:choicesSim(x.w,pool.map(y=>y.w)),jp:1};
- if(t==='la')return{...base,qt:'la',listen:x.r||x.w,p:'',sub:'聽發音，選出正確的單字',ans:x.w,opts:choicesSim(x.w,pool.map(y=>y.w)),jp:1};
- if(t==='lm')return{...base,qt:'lm',listen:x.r||x.w,p:'',sub:'聽發音，選出中文意思',ans:x.m,opts:choices(x.m,pool.map(y=>y.m))};
+ if(t==='la')return{...base,qt:'la',listen:x.sp,p:'',sub:'聽發音，選出正確的單字',ans:x.w,opts:choicesSim(x.w,pool.map(y=>y.w)),jp:1};
+ if(t==='lm')return{...base,qt:'lm',listen:x.sp,p:'',sub:'聽發音，選出中文意思',ans:x.m,opts:choices(x.m,pool.map(y=>y.m))};
  if(t==='rd')return{...base,qt:'rd',p:x.w,sub:'選出正確讀音',ans:x.r,opts:choicesSim(x.r,pool.filter(y=>y.r).map(y=>y.r)),jp:1};
  return{...base,qt:'wm',p:x.w,sub:x.r||'選出中文意思',ans:x.m,opts:choices(x.m,pool.map(y=>y.m))}}
 function qGram(g,t){const base={key:'g:'+g.id,exp:`<b>${esc(g.p)}</b>：${esc(g.m)}<br>${markEx(g.ex)}<br><span style="color:var(--mute)">${esc(g.zh)}</span>`,say:g.ex};
  if(t==='gm')return{...base,qt:'gm',p:g.p,sub:'接續：'+g.c,ans:g.m,opts:choices(g.m,G[g.lv].map(y=>y.m))};
  const m=g.ex.match(BR)||['',''];return{...base,qt:'gf',p:g.ex.replace(BR,'＿＿＿'),cls:'sent',sub:g.zh,ans:m[1],opts:choicesSim(m[1],G[g.lv].map(y=>(y.ex.match(BR)||[])[1])),jp:1}}
-function qEx(x){const m=x.ex.match(BR)||['',''];return{key:'w:'+x.id,qt:'wx',p:x.ex.replace(BR,'＿＿＿'),cls:'sent',sub:x.zh,ans:m[1],opts:choicesSim(m[1],W[x.lv].filter(y=>y.ex).map(y=>(y.ex.match(BR)||[])[1])),jp:1,exp:`${markEx(x.ex)}<br>${esc(x.w)}${x.r?'（'+esc(x.r)+'）':''}：${esc(x.m)}`,say:x.ex}}
+function qEx(x){const m=x.ex.match(BR)||['',''];return{key:'w:'+x.id,qt:'wx',p:x.ex.replace(BR,'＿＿＿'),cls:'sent',sub:x.zh,ans:m[1],opts:choicesSim(m[1],QW[x.lv].filter(y=>y.ex).map(y=>(y.ex.match(BR)||[])[1])),jp:1,exp:`${markEx(x.ex)}<br>${esc(x.w)}${x.r?'（'+esc(x.r)+'）':''}：${esc(x.m)}`,say:x.ex}}
 const KR=[['あいうえお','a i u e o'],['かきくけこ','ka ki ku ke ko'],['さしすせそ','sa shi su se so'],['たちつてと','ta chi tsu te to'],['なにぬねの','na ni nu ne no'],['はひふへほ','ha hi fu he ho'],['まみむめも','ma mi mu me mo'],['や・ゆ・よ','ya - yu - yo'],['らりるれろ','ra ri ru re ro'],['わ・・・を','wa - - - wo'],['ん・・・・','n - - - -']];
 const KD=[['がぎぐげご','ga gi gu ge go'],['ざじずぜぞ','za ji zu ze zo'],['だぢづでど','da ji zu de do'],['ばびぶべぼ','ba bi bu be bo'],['ぱぴぷぺぽ','pa pi pu pe po']];
 const KY=[['き','ky'],['し','sh'],['ち','ch'],['に','ny'],['ひ','hy'],['み','my'],['り','ry'],['ぎ','gy'],['じ','j'],['び','by'],['ぴ','py']];
 const kata=s=>s.replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+0x60));
 const kanaPool=()=>{const o=[];for(const [k,r] of KR.concat(KD)){const rs=r.split(' ');[...k].forEach((c,i)=>{if(c!=='・')o.push([c,rs[i]])})}return o};
-function mkQ(t){const l=S.lv;
+function mkQ(t){const l=S.lv,W=QW;
  if(t==='key')return shuffle(W[l].filter(x=>x.k)).slice(0,10).map(x=>qWord(x,Math.random()<.5?'wm':'mw'));
  if(t==='wx')return shuffle(W[l].filter(x=>x.ex)).slice(0,10).map(qEx);
  if(t==='gk')return shuffle(G[l].filter(g=>g.k)).slice(0,10).map(g=>qGram(g,'gf'));
@@ -598,7 +609,7 @@ function render(){V[cur]()}
 function go(){const r=(location.hash||'#home').slice(1);cur=V[r]?r:'home';document.querySelectorAll('.bn a').forEach(a=>a.classList.toggle('on',a.dataset.v===cur));render();window.scrollTo(0,0)}
 document.addEventListener('change',e=>{const t=e.target;if(t.matches('[data-vn]')){S.vn=t.dataset.vn;save();say('この声で読み上げます。');extra()}});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='rate'){S.rate=+t.value;save();const r=document.getElementById('rv');if(r)r.textContent=S.rate.toFixed(2)}});
-document.addEventListener('click',e=>{const t=e.target.closest('[data-tr],[data-ti],[data-ts],[data-tm],[data-vg],[data-say],[data-setlv],[data-mode],[data-dir],[data-g],[data-startq],[data-qmenu],[data-opt],[data-next],[data-xt],[data-ks],[data-copy],[data-imp],[data-reset]');if(!t)return;const d=t.dataset;
+document.addEventListener('click',e=>{const t=e.target.closest('[data-cset],[data-tr],[data-ti],[data-ts],[data-tm],[data-vg],[data-say],[data-setlv],[data-mode],[data-dir],[data-g],[data-startq],[data-qmenu],[data-opt],[data-next],[data-xt],[data-ks],[data-copy],[data-imp],[data-reset]');if(!t)return;const d=t.dataset;
  if(d.say!==undefined){e.stopPropagation();say(d.say);return}
  if(d.setlv){setLv(d.setlv);return}
  if(d.tr){const L=traceList();if(d.tr==='undo'){TSTR.pop();if(TM==='blind'&&TRES){TRES=null;TFB=null;trace()}else{if(TRES){TRES=null;TFB=null;document.getElementById('trres').innerHTML='';drawFB()}redrawT()}}else if(d.tr==='clear'){TSTR=[];if(TM==='blind'&&TRES){TRES=null;TFB=null;trace()}else redrawT()}else if(d.tr==='demo')traceDemo();else if(d.tr==='check')traceCheck();else{TI=(TI+(d.tr==='next'?1:L.length-1))%L.length;TSTR=[];TRES=null;TFB=null;trace();if(TM!=='blind')say(L[TI][0]);else say(L[TI][0])}return}
@@ -606,6 +617,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-tr],[data-
  if(d.ts){TS=d.ts;TSTR=[];TRES=null;TFB=null;trace();return}
  if(d.tm){TM=d.tm;TSTR=[];TRES=null;TFB=null;trace();return}
  if(d.mode){buildDeck(d.mode);cards();return}
+ if(d.cset){S.cs=!S.cs;save();cards();return}
  if(d.dir){S.dir=d.dir;save();C.flip=false;cards();return}
  if(d.g){doGrade(+d.g);return}
  if(d.startq){startQuiz(d.startq);return}
