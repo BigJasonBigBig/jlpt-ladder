@@ -1,8 +1,8 @@
 // 日文天國 離線快取：有網路時抓最新版，沒網路時用快取
 // 每次更新網站時把 VERSION 改一下（例如 v4 → v5）
-const VERSION='nihongo-v8';
+const VERSION='nihongo-v9';
 const FONTS='nihongo-fonts';
-const FILES=['./','index.html','manifest.json','apple-touch-icon.png','icon-192.png','icon-512.png','data/kana.json',
+const FILES=['./','index.html','manifest.json','apple-touch-icon.png','icon-192.png','icon-512.png','data/kana.json','data/kanji.json','data/rd.json',
  ...['N5','N4','N3','N2','N1'].flatMap(l=>['data/v'+l+'.json','data/g'+l+'.json'])];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION&&k!==FONTS).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
